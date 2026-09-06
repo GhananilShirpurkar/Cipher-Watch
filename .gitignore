@@ -1,0 +1,30 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.env
+
+# Agent and Dev directories
+.dev/
+.agent/
+.kiro/
+
+# Temporary & Verification Scripts
+verify_*.py
+
+# Database & Caches
+*.db
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+.npm
+*.log
+dist/
