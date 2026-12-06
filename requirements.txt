@@ -20,7 +20,7 @@ joblib==1.6.0
 networkx==3.6.1
 
 # GenAI & LLM Incident Analysis
-google-genai==2.22.0
+google-genai==2.33.0
 
 # Logging
 loguru==0.7.3
