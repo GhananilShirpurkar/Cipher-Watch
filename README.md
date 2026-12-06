@@ -13,6 +13,7 @@
 
 ### **Zero-Payload Insider Threat Detection & Behavioral Telemetry Analytics**
 
+[![CI](https://img.shields.io/github/actions/workflow/status/GhananilShirpurkar/Cipher-Watch/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/GhananilShirpurkar/Cipher-Watch/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -516,6 +517,17 @@ CipherWatch/
 - [ ] **MITRE ATT&CK Automated Matrix:** Real-time visual heatmapping of observed behaviors against official MITRE matrices.
 - [ ] **Cross-Platform Agents:** Native macOS (`launchd`) and Windows (`Windows Service`) binary packaging.
 - [ ] **SIEM Integrations:** Native export connectors for Splunk HEC, Elastic Security, and Microsoft Sentinel.
+
+---
+
+## 🤝 Contributing & Community
+
+Contributions are welcome! Please review the guidelines before opening an issue or pull request:
+
+- [Contributing Guide](CONTRIBUTING.md) — Local setup, testing, and PR checklist
+- [Code of Conduct](CODE_OF_CONDUCT.md) — Community standards and expectations
+- [Security Policy](SECURITY.md) — Responsible vulnerability disclosure
+- [Changelog](CHANGELOG.md) — Release history
 
 ---
 

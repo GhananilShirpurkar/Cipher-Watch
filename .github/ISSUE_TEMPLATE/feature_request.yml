@@ -1,0 +1,29 @@
+name: Feature Request
+description: Suggest an improvement, new MITRE playbook, or feature for CipherWatch
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Have an idea to improve CipherWatch? Let us know below!
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Motivation
+      description: What problem does this feature solve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the behavior, API, or UI you'd like to see.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Zero-Payload Privacy Check
+      options:
+        - label: This proposal strictly uses metadata only (no file contents, keystrokes, screenshots, or clipboard text).
+          required: true
