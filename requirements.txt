@@ -6,7 +6,7 @@ pydantic-settings==2.15.0
 
 # Database & Multi-Tenant ORM
 sqlalchemy==2.0.52
-psycopg2-binary==2.9.12
+psycopg2-binary==2.9.13
 supabase==2.31.0
 
 # Security, Auth & Token Hashing
