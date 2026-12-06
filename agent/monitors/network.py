@@ -30,7 +30,7 @@ class NetworkMonitor(BaseMonitor):
         host_lower = host.lower()
         if any(cloud in host_lower for cloud in ["dropbox", "drive.google", "onedrive", "mega.nz", "box.com"]):
             return "CloudStorage"
-        elif any(mail in host_lower for mail in ["gmail", "mail.yahoo", "outlook.live", "proton.me"]):
+        elif any(mail in host_lower for mail in ["gmail", "mail.google", "mail.yahoo", "outlook.live", "proton.me"]):
             return "PersonalWebmail"
         elif any(msg in host_lower for msg in ["telegram", "discord", "whatsapp", "slack"]):
             return "Messaging"

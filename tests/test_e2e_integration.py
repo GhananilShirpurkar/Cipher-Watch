@@ -2,8 +2,10 @@ import pytest
 from datetime import datetime
 from fastapi.testclient import TestClient
 from backend.main import app
-from backend.db.session import init_db, TestingSessionLocal
-from backend.db.models import OrganizationModel, UserModel
+from backend.db.base import Base
+from backend.db.session import engine, init_db, TestingSessionLocal
+from backend.db.models import OrganizationModel, UserModel, UserOrganizationModel
+from backend.user_auth import create_access_token
 
 client = TestClient(app)
 
@@ -11,6 +13,8 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def setup_database():
     """Ensure database schema is initialized before E2E run."""
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
     init_db()
     db = TestingSessionLocal()
     user = UserModel(id="u_e2e", email="e2e@test.com", username="e2euser", password_hash="h")
@@ -23,6 +27,8 @@ def setup_database():
         owner_user_id=user.id,
     )
     db.add(org)
+    db.flush()
+    db.add(UserOrganizationModel(user_id=user.id, org_id=org.id, role="owner"))
     db.commit()
     db.close()
 
@@ -42,6 +48,7 @@ def test_full_e2e_pipeline():
             "organization_id": "org-e2e-uuid",
             "enrollment_key": "cwek_e2ekey1234567890123456789012345",
             "hostname": "e2e-host",
+            "machine_id": "machine-uuid-e2e",
             "device_uuid": "dev-uuid-e2e",
             "os": "Linux",
             "agent_version": "1.0.0",
@@ -106,7 +113,9 @@ def test_full_e2e_pipeline():
     assert ingest_resp.json()["alerts_triggered"] >= 1
 
     # Step 3: Check generated alerts
-    alerts_resp = client.get("/api/alerts")
+    user_token = create_access_token("u_e2e", "e2euser")
+    auth_headers = {"Authorization": f"Bearer {user_token}"}
+    alerts_resp = client.get("/api/alerts", headers=auth_headers)
     assert alerts_resp.status_code == 200
     alerts = alerts_resp.json()
     assert len(alerts) > 0
@@ -115,10 +124,14 @@ def test_full_e2e_pipeline():
 
     # Step 4: Submit analyst feedback
     feedback_payload = {
-        "analyst_feedback": "CONFIRMED_THREAT",
+        "feedback": "CONFIRMED_THREAT",
         "comments": "E2E automated verification: Confirmed unauthorized USB exfiltration.",
     }
-    response = client.post(f"/api/alerts/{target_alert['id']}/feedback", json=feedback_payload)
+    response = client.post(
+        f"/api/alerts/{target_alert['id']}/feedback",
+        json=feedback_payload,
+        headers=auth_headers,
+    )
     assert response.status_code == 200
     updated_alert = response.json()
     assert updated_alert["status"] == "CONFIRMED"

@@ -1,3 +1,4 @@
+from uuid import uuid4
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -27,10 +28,11 @@ def test_alert_generation_trigger():
     service = AlertService(threshold=0.5)
 
     event = EventModel(
+        event_id=str(uuid4()),
         user_id="user_alert_test",
         device_id="dev_01",
         event_type="filesystem",
-        metadata_payload={"file_size_bytes": 1000000},
+        event_metadata={"file_size_bytes": 1000000},
     )
     db.add(event)
     db.commit()

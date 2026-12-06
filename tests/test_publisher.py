@@ -25,7 +25,7 @@ def test_publisher_send_payload_success(mock_post):
     mock_resp.status_code = 201
     mock_post.return_value = mock_resp
 
-    publisher = EventPublisher(backend_url="http://localhost:8000")
+    publisher = EventPublisher(backend_url="http://localhost:8000", agent_id="agent-test-1")
     event = EventCreate(
         user_id="u1",
         device_id="d1",
@@ -33,6 +33,6 @@ def test_publisher_send_payload_success(mock_post):
         metadata={"action": "connected"},
     )
 
-    success = publisher.send_payload(event)
+    success = publisher.send_batch([event])
     assert success is True
     assert mock_post.called

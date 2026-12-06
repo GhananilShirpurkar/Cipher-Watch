@@ -19,12 +19,14 @@ class IncidentExplainer:
         api_key: Optional[str] = None,
         model: Optional[str] = None,
     ):
-        self.api_key = (
-            api_key
-            or getattr(settings, "GEMINI_API_KEY", "")
-            or os.environ.get("GEMINI_API_KEY", "")
-            or os.environ.get("GOOGLE_API_KEY", "")
-        )
+        if api_key is not None:
+            self.api_key = api_key
+        else:
+            self.api_key = (
+                getattr(settings, "GEMINI_API_KEY", "")
+                or os.environ.get("GEMINI_API_KEY", "")
+                or os.environ.get("GOOGLE_API_KEY", "")
+            )
         self.model = (
             model
             or getattr(settings, "GEMINI_MODEL", "")

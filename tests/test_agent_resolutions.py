@@ -3,6 +3,7 @@ from datetime import datetime
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from backend.db.base import Base
 from backend.db.session import get_db
@@ -24,7 +25,11 @@ from watchdog.events import FileCreatedEvent
 
 # Setup test DB in memory
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base.metadata.create_all(bind=engine)
@@ -36,7 +41,17 @@ def override_get_db():
     finally:
         db.close()
 
-app.dependency_overrides[get_db] = override_get_db
+@pytest.fixture(scope="module", autouse=True)
+def override_db_dependency():
+    prev = app.dependency_overrides.get(get_db)
+    app.dependency_overrides[get_db] = override_get_db
+    yield
+    if prev is not None:
+        app.dependency_overrides[get_db] = prev
+    else:
+        app.dependency_overrides.pop(get_db, None)
+
+
 client = TestClient(app)
 
 
@@ -62,6 +77,7 @@ def test_agent_enrollment_route_reconciliation():
         "organization_id": org.organization_id,
         "enrollment_key": org.enrollment_key,
         "hostname": "test-host-01",
+        "machine_id": "machine-uuid-9999",
         "device_uuid": "dev-uuid-9999",
         "os": "Linux",
         "agent_version": "1.0.0",
@@ -98,6 +114,7 @@ def test_usb_first_class_table_and_batched_ingestion():
     agent = AgentModel(
         id=agent_id,
         org_id=org.id,
+        machine_id="machine-usb-001",
         hostname="usb-host",
         os="Linux",
         ip="127.0.0.1",
@@ -171,8 +188,6 @@ def test_legacy_events_post_route_removed():
     """Item #2: Verify POST /api/events ingestion route is completely removed (returns 405)."""
     resp = client.post("/api/events", json={})
     assert resp.status_code == 405, f"Expected 405 Method Not Allowed, got {resp.status_code}"
-
-    db.close()
 
 
 def test_filesystem_permission_error_resilience(monkeypatch):

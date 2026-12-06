@@ -1,8 +1,9 @@
 import uuid
 from datetime import datetime
-from typing import Dict, Any, Optional
-from agent.config import AgentConfig
+from typing import Callable, Dict, Any, Optional
+from agent.config import AgentConfig, setup_logger
 from agent.monitors.base import BaseMonitor
+from shared.schemas import EventCreate
 
 
 class PrivacyToggleMonitor(BaseMonitor):
@@ -15,9 +16,22 @@ class PrivacyToggleMonitor(BaseMonitor):
     - Emits privacy-compliant numerical metadata counts and event flags ONLY.
     """
 
-    def __init__(self, config: Optional[AgentConfig] = None):
-        super().__init__(name="privacy_toggles")
+    def __init__(
+        self,
+        config: Optional[AgentConfig] = None,
+        callback: Optional[Callable[[EventCreate], None]] = None,
+    ):
+        super().__init__(callback=callback)
         self.config = config or AgentConfig()
+        self.logger = setup_logger("cipherwatch-agent-privacy")
+
+    def start(self) -> None:
+        """Enable privacy toggle monitoring loop state."""
+        self.is_running = True
+
+    def stop(self) -> None:
+        """Stop privacy toggle monitoring loop state."""
+        self.is_running = False
 
     def record_screenshot_event(self, display_id: str = "DISPLAY_01") -> Optional[Dict[str, Any]]:
         """

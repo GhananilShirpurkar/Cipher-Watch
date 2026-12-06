@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from uuid import uuid4
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -21,11 +22,12 @@ def test_session_correlation_idle_window():
 
     # Event 1: Start
     e1 = EventModel(
+        event_id=str(uuid4()),
         user_id="u1",
         device_id="d1",
         event_type="filesystem",
         timestamp=base_time,
-        metadata_payload={"action": "created"},
+        event_metadata={"action": "created"},
     )
     db.add(e1)
     db.commit()
@@ -36,11 +38,12 @@ def test_session_correlation_idle_window():
 
     # Event 2: 5 mins later (within threshold)
     e2 = EventModel(
+        event_id=str(uuid4()),
         user_id="u1",
         device_id="d1",
         event_type="usb",
         timestamp=base_time + timedelta(minutes=5),
-        metadata_payload={"action": "connected"},
+        event_metadata={"action": "connected"},
     )
     db.add(e2)
     db.commit()
@@ -51,11 +54,12 @@ def test_session_correlation_idle_window():
 
     # Event 3: 30 mins later (exceeds 15 min threshold)
     e3 = EventModel(
+        event_id=str(uuid4()),
         user_id="u1",
         device_id="d1",
         event_type="network",
         timestamp=base_time + timedelta(minutes=35),
-        metadata_payload={"destination_host": "example.com"},
+        event_metadata={"destination_host": "example.com"},
     )
     db.add(e3)
     db.commit()

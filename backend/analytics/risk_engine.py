@@ -15,7 +15,7 @@ class CompositeRiskEngine:
     """
 
     SENSITIVE_FOLDER_CATEGORIES = [
-        "finance", "payroll", "hr", "human_resources",
+        "finance", "payroll", "hr", "human_resources", "legal",
         "executive", "board", "sourcecode", "source", "code",
         "keys", "secrets", "credentials", "tax", "confidential"
     ]

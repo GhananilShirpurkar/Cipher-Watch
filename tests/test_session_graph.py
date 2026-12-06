@@ -84,7 +84,7 @@ def test_session_graph_build_from_payload():
     assert g.has_node("device:MAC-WORKSTATION")
     assert g.has_node("session:42")
     assert g.has_node("archive:secrets.7z")
-    assert g.has_node("destination:USB_FLASH_DRIVE")
+    assert g.has_node("destination:0x0781")
     assert g.has_node("destination:anonfiles.com")
 
     # Verify PRECEDED_BY sequence edges between events

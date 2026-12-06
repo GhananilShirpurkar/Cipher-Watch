@@ -1,15 +1,21 @@
 from pathlib import Path
+from agent.config import AgentConfig
 from agent.monitors.filesystem import FilesystemMetadataHandler, classify_folder_category
 from shared.schemas import EventCreate, EventType
 
 
 def test_folder_category_classification():
     """Verify folder sensitivity classification from path strings."""
-    assert classify_folder_category("/home/user/Finance/payroll_2026.csv") == "Finance"
-    assert classify_folder_category("/home/user/HR/employee_list.xlsx") == "HR"
-    assert classify_folder_category("/home/user/src/backend/main.py") == "SourceCode"
-    assert classify_folder_category("/home/user/Downloads/archive.zip") == "Downloads"
-    assert classify_folder_category("/home/user/Documents/report.docx") == "General"
+    cfg = AgentConfig()
+    tiers = cfg.sensitive_folder_tiers
+    keywords = cfg.sensitive_file_keywords
+
+    assert classify_folder_category("/home/user/Finance/payroll_2026.csv", tiers, keywords) == "Finance"
+    assert classify_folder_category("/home/user/HR/employee_list.xlsx", tiers, keywords) == "HR"
+    assert classify_folder_category("/home/user/src/backend/main.py", tiers, keywords) == "SourceCode"
+    assert classify_folder_category("/home/user/Downloads/archive.zip", tiers, keywords) == "Downloads"
+    assert classify_folder_category("/home/user/Documents/report.docx", tiers, keywords) == "Documents"
+    assert classify_folder_category("/home/user/misc/report.docx", tiers, keywords) == "General"
 
 
 def test_filesystem_metadata_handler_emit():
@@ -19,10 +25,13 @@ def test_filesystem_metadata_handler_emit():
     def mock_callback(event: EventCreate):
         captured_events.append(event)
 
+    cfg = AgentConfig()
     handler = FilesystemMetadataHandler(
         user_id="user-test",
         device_id="device-test",
         emit_callback=mock_callback,
+        sensitive_tiers=cfg.sensitive_folder_tiers,
+        sensitive_keywords=cfg.sensitive_file_keywords,
     )
 
     class DummyEvent:

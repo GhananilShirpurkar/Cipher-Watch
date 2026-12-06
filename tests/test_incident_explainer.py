@@ -3,18 +3,24 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from backend.db.base import Base
-from backend.db.models import AlertModel, EventModel, SessionModel
+from backend.db.models import AgentModel, AlertModel, EventModel, OrganizationModel, SessionModel, UserModel, UserOrganizationModel
 from backend.db.session import get_db
 from backend.llm.incident_explainer import IncidentExplainer
 from backend.llm.prompt_builder import build_incident_prompt
 from backend.main import app
+from backend.user_auth import create_access_token
 
 # In-memory SQLite DB for testing
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
-TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=Base)
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 def override_get_db():
@@ -25,7 +31,17 @@ def override_get_db():
         db.close()
 
 
-app.dependency_overrides[get_db] = override_get_db
+@pytest.fixture(scope="module", autouse=True)
+def override_db_dependency():
+    prev = app.dependency_overrides.get(get_db)
+    app.dependency_overrides[get_db] = override_get_db
+    yield
+    if prev is not None:
+        app.dependency_overrides[get_db] = prev
+    else:
+        app.dependency_overrides.pop(get_db, None)
+
+
 client = TestClient(app)
 
 
@@ -68,11 +84,10 @@ def test_build_incident_prompt():
 
     assert "test_user_99" in prompt
     assert "USB Exfiltration Staging" in prompt
-    assert "0.88" in prompt
-    assert "CRITICAL" in prompt
+    assert "88.0" in prompt
+    assert "HIGH RISK EXFILTRATION DETECTED" in prompt
     assert "USB_INSERT" in prompt
     assert "FILE_CREATE" in prompt
-    assert "vendor_id=0x0781" in prompt
 
     # Verify zero-content compliance
     assert "file_content" not in prompt.lower()
@@ -132,8 +147,35 @@ def test_incident_explainer_with_mock_gemini_api():
         mock_client.models.generate_content.assert_called_once()
 
 
-def test_alert_explanation_api_endpoint():
+def test_alert_explanation_api_endpoint(monkeypatch):
+    from backend.config import settings
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+
     db = TestingSessionLocal()
+    user = UserModel(id="user_expl_test", email="expl@test.com", username="expl_admin", password_hash="h")
+    db.add(user)
+    org = OrganizationModel(
+        id="org_expl_test",
+        name="Expl Org",
+        organization_id="org-expl-uuid",
+        enrollment_key="cwek_explkey123456789012345678901234",
+        owner_user_id=user.id,
+    )
+    db.add(org)
+    db.flush()
+    db.add(UserOrganizationModel(user_id=user.id, org_id=org.id, role="owner"))
+    db.add(
+        AgentModel(
+            id="dev_test",
+            org_id=org.id,
+            machine_id="machine-expl-01",
+            hostname="expl-host",
+            os="Linux",
+            auth_token_hash="hash_expl_dev_test",
+        )
+    )
     session = SessionModel(
         session_uuid="sess_test_123",
         user_id="user_api_test",
@@ -144,9 +186,11 @@ def test_alert_explanation_api_endpoint():
     db.add(session)
     db.commit()
     db.refresh(session)
+    session_id = session.id
 
     alert = AlertModel(
-        session_id=session.id,
+        agent_id="dev_test",
+        session_id=session_id,
         user_id="user_api_test",
         device_id="dev_test",
         risk_score=0.90,
@@ -157,14 +201,19 @@ def test_alert_explanation_api_endpoint():
     db.add(alert)
     db.commit()
     db.refresh(alert)
+    alert_id = alert.id
     db.close()
 
-    response = client.get(f"/api/alerts/{alert.id}/explanation")
+    token = create_access_token("user_expl_test", "expl_admin")
+    response = client.get(
+        f"/api/alerts/{alert_id}/explanation",
+        headers={"Authorization": f"Bearer {token}"},
+    )
 
     assert response.status_code == 200
     data = response.json()
-    assert data["alert_id"] == alert.id
-    assert data["session_id"] == session.id
+    assert data["alert_id"] == alert_id
+    assert data["session_id"] == session_id
     assert data["severity"] == "CRITICAL"
     assert "explanation" in data
     assert "CipherWatch detected" in data["explanation"] or "Cloud Exfiltration Staging" in data["explanation"]

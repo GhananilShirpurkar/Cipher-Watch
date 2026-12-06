@@ -48,6 +48,7 @@ def test_secure_agent_enrollment_and_ingestion():
     enroll_resp = client.post("/api/agent/enroll", json={
         "organization_id": org_uuid,
         "enrollment_key": enrollment_key,
+        "machine_id": "machine-alpha-123",
         "device_uuid": "device-uuid-123",
         "hostname": "workstation-alpha",
         "os": "Linux",
@@ -101,17 +102,19 @@ def test_secure_agent_enrollment_and_ingestion():
     failed_enroll_resp = client.post("/api/agent/enroll", json={
         "organization_id": org_uuid,
         "enrollment_key": enrollment_key,
+        "machine_id": "machine-beta-456",
         "device_uuid": "device-uuid-456",
         "hostname": "workstation-beta",
         "os": "Linux",
         "agent_version": "1.0.0",
     })
-    assert failed_enroll_resp.status_code == 401
+    assert failed_enroll_resp.status_code == 403
 
     # New enrollment key should work
     success_enroll_resp = client.post("/api/agent/enroll", json={
         "organization_id": org_uuid,
         "enrollment_key": new_enrollment_key,
+        "machine_id": "machine-beta-456",
         "device_uuid": "device-uuid-456",
         "hostname": "workstation-beta",
         "os": "Linux",
