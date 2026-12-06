@@ -37,6 +37,7 @@ class EventInjector:
                 "organization_id": org_id,
                 "enrollment_key": key,
                 "device_uuid": "sim-device-001",
+                "machine_id": "sim-machine-001",
                 "hostname": "simulator-workstation",
                 "os": "Linux",
                 "agent_version": "1.0.0",

@@ -27,37 +27,37 @@
 Traditional DLP software operates like spyware—scraping screens, logging keystrokes, and inspecting private files.  
 CipherWatch reconstructs attack sequences using **pure metadata topology, session graphs, and behavioral anomaly AI**.
 
-[Key Highlights](#-key-highlights) •
 [Privacy Guarantee](#-zero-payload-privacy-guarantee) •
+[Key Highlights](#-key-highlights) •
 [Architecture](#-architecture) •
 [Threat Engine](#-threat-analytics-engine) •
+[Design Decisions](#-design-decisions) •
 [Gemini AI Explainer](#-google-gemini-incident-explainer) •
 [Quick Start](#-quick-start) •
 [Agent CLI](#-endpoint-agent-cli) •
 [Attack Simulator](#-attack-simulation-suite) •
+[Detection Accuracy](#-detection-accuracy) •
 [API Reference](#-api-reference)
 
 </div>
 
 ---
 
-## ⚡ Key Highlights
-
-- 🔒 **Zero-Payload Privacy Guarantee:** Strictly monitors metadata streams (*file paths, extensions, byte deltas, process lineage, USB descriptors, socket counters*). Never reads file contents, captures screen frames, or monitors keystrokes.
-- 🕸️ **Topological Session Graph Correlator:** Constructs Directed Acyclic Graphs (DAGs) using `NetworkX` to link multi-stage exfiltration chains (*Process Launch $\rightarrow$ Bulk Archive Creation $\rightarrow$ USB Storage Mount $\rightarrow$ Outbound Egress*).
-- 🧠 **Hybrid Anomaly Engine:** Combines statistical per-user baseline deviations ($Z$-scores) with unsupervised `Isolation Forest` machine learning (`scikit-learn`).
-- 🤖 **Google Gemini 2.5 Flash Incident Explainer:** Generates automated, plain-English executive briefings for SOC analysts with root-cause analysis, intent classification, and concrete containment actions.
-- 🎯 **Pre-Loaded MITRE-Aligned Behavior Playbooks:** Built-in detection models for USB Exfiltration, Cloud Egress, Ransomware Staging, Credential Access, and Insider Reconnaissance.
-- 🖥️ **Standalone Linux Endpoint Daemon:** Standalone Python/PyInstaller background service featuring kernel filesystem hooks (`watchdog`), process monitoring (`psutil`), and USB hotplug detection.
-- 📊 **Real-Time SOC Console:** High-density React 18 + Vite dashboard with live fleet telemetry streams, risk matrices, interactive timeline inspection, and alert simulation.
-- 📧 **Automated Alerting & Cooldown Management:** Instant security alerts dispatched via Resend API with intelligent 1-hour anti-spam cooldown protection.
-- 🧪 **Built-In Attack Simulation Engine:** Test detection capabilities immediately using automated scenarios (`normal_day`, `exfil_burst`, `slow_drip`).
-
----
-
 ## 🛡️ Zero-Payload Privacy Guarantee
 
 Enterprise Data Loss Prevention (DLP) solutions historically suffer from employee distrust and compliance liability under GDPR, CCPA, and HIPAA due to intrusive surveillance. **CipherWatch is built from the ground up on a Zero-Payload Privacy Architecture:**
+
+### Comprehensive Privacy Specification
+
+| Data Category | Monitored by CipherWatch? | Captured Attributes | What We NEVER Touch |
+| :--- | :---: | :--- | :--- |
+| **Filesystem** | ✅ **METADATA ONLY** | Action (`create`, `modify`, `delete`), Extension (`.7z`, `.py`), Size delta | 🚫 File content, code, document text |
+| **Process Tree** | ✅ **METADATA ONLY** | Process name, PID, PPID, CLI flags, CPU/RAM % | 🚫 In-memory buffers, variables, memory dumps |
+| **USB Storage** | ✅ **METADATA ONLY** | `vendor_id`, `product_id`, device label, mount path | 🚫 Stored file contents on USB drives |
+| **Network Egress** | ✅ **METADATA ONLY** | Destination IP/host, remote port, egress byte volume | 🚫 Packet payloads, TLS/SSL decrypted streams |
+| **Keystrokes** | 🚫 **NEVER** | None | 🚫 No keylogger hooks or input sniffing |
+| **Display / Screen** | 🚫 **NEVER** | None | 🚫 No screenshots or frame buffer reads |
+| **Clipboard** | 🚫 **NEVER** | Burst counter only (copy count metric) | 🚫 No copied strings, passwords, or images |
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
@@ -73,17 +73,19 @@ Enterprise Data Loss Prevention (DLP) solutions historically suffer from employe
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Comprehensive Privacy Specification
+---
 
-| Data Category | Monitored by CipherWatch? | Captured Attributes | What We NEVER Touch |
-| :--- | :---: | :--- | :--- |
-| **Filesystem** | ✅ **METADATA ONLY** | Action (`create`, `modify`, `delete`), Extension (`.7z`, `.py`), Size delta | 🚫 File content, code, document text |
-| **Process Tree** | ✅ **METADATA ONLY** | Process name, PID, PPID, CLI flags, CPU/RAM % | 🚫 In-memory buffers, variables, memory dumps |
-| **USB Storage** | ✅ **METADATA ONLY** | `vendor_id`, `product_id`, device label, mount path | 🚫 Stored file contents on USB drives |
-| **Network Egress** | ✅ **METADATA ONLY** | Destination IP/host, remote port, egress byte volume | 🚫 Packet payloads, TLS/SSL decrypted streams |
-| **Keystrokes** | 🚫 **NEVER** | None | 🚫 No keylogger hooks or input sniffing |
-| **Display / Screen** | 🚫 **NEVER** | None | 🚫 No screenshots or frame buffer reads |
-| **Clipboard** | 🚫 **NEVER** | Burst counter only (copy count metric) | 🚫 No copied strings, passwords, or images |
+## ⚡ Key Highlights
+
+- 🔒 **Zero-Payload Privacy Guarantee:** Strictly monitors metadata streams (*file paths, extensions, byte deltas, process lineage, USB descriptors, socket counters*). Never reads file contents, captures screen frames, or monitors keystrokes.
+- 🕸️ **Topological Session Graph Correlator:** Constructs Directed Acyclic Graphs (DAGs) using `NetworkX` to link multi-stage exfiltration chains (*Process Launch $\rightarrow$ Bulk Archive Creation $\rightarrow$ USB Storage Mount $\rightarrow$ Outbound Egress*).
+- 🧠 **Hybrid Anomaly Engine:** Combines statistical per-user baseline deviations ($Z$-scores) with unsupervised `Isolation Forest` machine learning (`scikit-learn`).
+- 🤖 **Google Gemini 2.5 Flash Incident Explainer:** Generates automated, plain-English executive briefings for SOC analysts with root-cause analysis, intent classification, and concrete containment actions.
+- 🎯 **Pre-Loaded MITRE-Aligned Behavior Playbooks:** Built-in detection models for USB Exfiltration, Cloud Egress, Ransomware Staging, Credential Access, and Insider Reconnaissance.
+- 🖥️ **Standalone Linux Endpoint Daemon:** Standalone Python/PyInstaller background service featuring kernel filesystem hooks (`watchdog`), process monitoring (`psutil`), and USB hotplug detection.
+- 📊 **Real-Time SOC Console:** High-density React 18 + Vite dashboard with live fleet telemetry streams, risk matrices, interactive timeline inspection, and alert simulation.
+- 📧 **Automated Alerting & Cooldown Management:** Instant security alerts dispatched via Resend API with intelligent 1-hour anti-spam cooldown protection.
+- 🧪 **Built-In Attack Simulation Engine:** Test detection capabilities immediately using automated scenarios (`normal_day`, `exfil_burst`, `slow_drip`).
 
 ---
 
@@ -163,6 +165,19 @@ Instead of evaluating events in isolation, CipherWatch builds a Directed Acyclic
 ├── 📁 Credential Theft & Privilege Escalation (MITRE T1003 / T1068)
 └── 📁 Cloud Data Exfiltration                 (MITRE T1567)
 ```
+
+---
+
+## 🧭 Design Decisions
+
+- **Why Z-Score + Isolation Forest Hybrid?**
+  Static thresholds generate alert fatigue when legitimate developer workloads spike, while pure ML models lack interpretability and cold-start context. Combining per-user statistical baselines ($Z$-score deviations in [baseline_engine.py](backend/analytics/baseline_engine.py) and [feedback_adapter.py](backend/engine/feedback_adapter.py)) with an unsupervised 5-feature `IsolationForest` ([isolation_forest.py](backend/analytics/isolation_forest.py)) catches novel multi-dimensional anomalies while adapting sensitivity to each user's confirmed false-positive history.
+- **Why NetworkX DAG vs. a Pure Rule Engine?**
+  Flat rule engines evaluate events in isolation and miss low-signal multi-step chains (or misfire on single benign actions). Modeling each session as a directed graph (`User -> Session -> Archive -> Destination`) with [SessionGraphBuilder](backend/graph/session_graph.py) and [GraphPatternQueryEngine](backend/graph/pattern_queries.py) enables causal path detection (`TRIPLE_EXFILTRATION_CHAIN`, `STAGED_ARCHIVE_EXFILTRATION`, `SCREEN_CLIPBOARD_EXFILTRATION`) and partial-match scoring multipliers (`1.25x`–`1.50x`) across correlated steps.
+- **Why Zero-Payload (Metadata-Only)?**
+  Inspecting file contents, keystrokes, or screen captures creates severe GDPR/CCPA/HIPAA compliance scope and erodes employee trust. Restricting telemetry to structural metadata (extensions, byte deltas, process lineage, USB IDs, destination categories) prevents sensitive data from ever entering the analytics store or LLM prompts while preserving full attack-chain visibility.
+- **Why MITRE ATT&CK Alignment?**
+  Mapping behavioral FSM stages in [backend/behavior_templates/](backend/behavior_templates/) to MITRE ATT&CK technique IDs (e.g., `T1005`, `T1560`, `T1041`, `T1486`, `T1567`) gives SOC analysts standardized, immediately actionable context that integrates directly with existing SIEM/SOAR triage workflows and incident playbooks.
 
 ---
 
@@ -336,6 +351,20 @@ python -m simulator.main --scenario slow_drip --delay 0.1
 ```
 
 Watch the **SOC Dashboard** update dynamically as risk scores surge, session graphs populate, and critical threat alerts dispatch in real time!
+
+---
+
+## 📊 Detection Accuracy
+
+Measured by running `PYTHONPATH=. python simulator/main.py --scenario <name> --delay 0.0` against a clean FastAPI + SQLite backend instance (`ThreatEngine`, `PredictiveBehaviorEngine`, and `CompositeRiskEngine`):
+
+| Scenario | Events | Ingestion Alerts | Behavioral Sessions | Composite Risk Score | Notes |
+|---|---:|---:|---:|---:|---|
+| `normal_day` | 4 | 0 | 0 | 14.3 / 100 | Zero-FP baseline (`Routine Workspace Activity`); routine `.py`/`.md` edits & `github.com` egress |
+| `exfil_burst` | 4 | 1 | 1 | 47.7 / 100 | Triggers `USB_REMOVABLE_STORAGE_MOUNT` (`warning`), starts `usb_data_exfiltration` (Stage 1/5), matches `TRIPLE_EXFILTRATION_CHAIN` (`USB Exfiltration Staging`) |
+| `slow_drip` | 8 | 0 | 0 | 31.2 / 100 | 8 encrypted `.tar.gz` HR archives over 8h stay below `FSRapidBurstRule` (15 events/30s); flagged as `Mass Archive Staging` with elevated `IsolationForest` score (`0.65` vs `0.27` baseline) |
+
+> **Note:** Single-batch ingestion via `simulator/main.py` posts each scenario's event list in one `POST /api/agents/{id}/events` payload. In multi-day operation, `LongitudinalTracker` adds up to `10.0` extra drift points to `CompositeRiskEngine` (`50.7 / 100` on `exfil_burst` with destination tracking).
 
 ---
 
