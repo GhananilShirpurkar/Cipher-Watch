@@ -5,7 +5,7 @@ pydantic==2.13.5
 pydantic-settings==2.15.0
 
 # Database & Multi-Tenant ORM
-sqlalchemy==2.0.52
+sqlalchemy==2.0.58
 psycopg2-binary==2.9.12
 supabase==2.31.0
 
