@@ -15,11 +15,15 @@ pyjwt==2.13.0
 
 # Threat Analytics, Graph & Machine Learning
 scikit-learn==1.9.0
+numpy==2.4.6
 joblib==1.6.0
 networkx==3.6.1
 
 # GenAI & LLM Incident Analysis
 google-genai==2.22.0
+
+# Logging
+loguru==0.7.3
 
 # Endpoint Telemetry & Daemon Hooks
 watchdog==6.0.0
