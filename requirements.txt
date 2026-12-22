@@ -10,7 +10,7 @@ psycopg2-binary==2.9.12
 supabase==2.31.0
 
 # Security, Auth & Token Hashing
-bcrypt==5.0.0
+bcrypt==5.1.0
 pyjwt==2.13.0
 
 # Threat Analytics, Graph & Machine Learning
